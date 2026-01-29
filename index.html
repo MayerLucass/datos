@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Torque Secarropas</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: none;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .param-card {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-container-sm {
+            position: relative;
+            height: 200px;
+            margin-bottom: 10px;
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-range-value {
+            display: inline-block;
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .btn-group-vaina {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .btn-vaina {
+            flex: 1;
+            min-width: 70px;
+        }
+        
+        .comparativa-card {
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .diferencia-badge {
+            font-size: 0.8rem;
+            padding: 3px 6px;
+        }
+        
+        .range-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .medidas-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .medidas-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary-color);">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-speedometer2 me-2"></i>Dashboard Torque Secarropas
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm me-2" onclick="showSection('registro')">
+                            <i class="bi bi-plus-circle"></i> Nuevo Registro
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm me-2" onclick="showSection('dashboard')">
+                            <i class="bi bi-bar-chart"></i> Gráficos
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm" onclick="showSection('datos')">
+                            <i class="bi bi-table"></i> Datos
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal -->
+    <div class="container-fluid mt-4">
+        
+        <!-- Sección de Registro (visible por defecto) -->
+        <div id="seccion-registro">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-clipboard-data me-2"></i>Nueva Inspección de Torque
+                        </div>
+                        <div class="card-body">
+                            <form id="formulario-inspeccion">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="fecha" class="form-label">Fecha y Hora</label>
+                                        <input type="datetime-local" class="form-control" id="fecha" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="operario" class="form-label">Operario</label>
+                                        <input type="text" class="form-control" id="operario" placeholder="Nombre del operario" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <!-- Columna 1: Parámetros de torque -->
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3 border-bottom pb-2">Parámetros de Torque</h5>
+                                        
+                                        <!-- Torque debes ser entre -->
+                                        <div class="card param-card mb-3">
+                                            <div class="card-body">
+                                                <label class="form-label fw-bold">Torque debe ser entre (kgf)</label>
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <input type="number" class="form-control" id="torque_min" placeholder="Mínimo" step="0.1" min="0" value="70">
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <input type="number" class="form-control" id="torque_max" placeholder="Máximo" step="0.1" min="0" value="90">
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <label for="torque_valor" class="form-label">Valor medido:</label>
+                                                    <input type="range" class="form-range" id="torque_valor" min="50" max="120" step="0.1" value="80">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>50</span>
+                                                        <span class="form-range-value" id="torque_valor_display">80.0</span>
+                                                        <span>120 kgf</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Torque campana -->
+                                        <div class="card param-card mb-3">
+                                            <div class="card-body">
+                                                <label class="form-label fw-bold">Torque campana (100-150 kgf)</label>
+                                                <input type="range" class="form-range" id="torque_campana" min="80" max="170" step="0.1" value="125">
+                                                <div class="d-flex justify-content-between">
+                                                    <span>80</span>
+                                                    <span class="form-range-value" id="torque_campana_display">125.0</span>
+                                                    <span>170 kgf</span>
+                                                </div>
+                                                <div class="range-info text-center">
+                                                    <i class="bi bi-info-circle"></i> Rango: 100-150 kgf
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Torque de TAC -->
+                                        <div class="card param-card mb-3">
+                                            <div class="card-body">
+                                                <label class="form-label fw-bold">Torque de TAC (70-90 kgf)</label>
+                                                <input type="range" class="form-range" id="torque_tac" min="50" max="110" step="0.1" value="80">
+                                                <div class="d-flex justify-content-between">
+                                                    <span>50</span>
+                                                    <span class="form-range-value" id="torque_tac_display">80.0</span>
+                                                    <span>110 kgf</span>
+                                                </div>
+                                                <div class="range-info text-center">
+                                                    <i class="bi bi-info-circle"></i> Rango: 70-90 kgf
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Columna 2: Parámetros de altura y medidas -->
+                                    <div class="col-md-6">
+                                        <div class="medidas-section">
+                                            <h5 class="medidas-title">Parámetros de Altura y Medidas</h5>
+                                            
+                                            <!-- Altura canasto -->
+                                            <div class="card param-card mb-3">
+                                                <div class="card-body">
+                                                    <label class="form-label fw-bold">Altura canasto (mm)</label>
+                                                    <input type="range" class="form-range" id="altura_canasto" min="332" max="337" step="0.1" value="334.5">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>332</span>
+                                                        <span class="form-range-value" id="altura_canasto_display">334.5</span>
+                                                        <span>337 mm</span>
+                                                    </div>
+                                                    <div class="range-info text-center">
+                                                        <i class="bi bi-info-circle"></i> Rango aceptable: 334-335 mm
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Altura evita del 6 -->
+                                            <div class="card param-card mb-3">
+                                                <div class="card-body">
+                                                    <label class="form-label fw-bold">Altura evita del 6 (mm)</label>
+                                                    <input type="range" class="form-range" id="altura_evita_6" min="10.8" max="11.4" step="0.01" value="11.1">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>10.8</span>
+                                                        <span class="form-range-value" id="altura_evita_6_display">11.10</span>
+                                                        <span>11.4 mm</span>
+                                                    </div>
+                                                    <div class="range-info text-center">
+                                                        <i class="bi bi-info-circle"></i> Rango aceptable: 11.0-11.2 mm
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Altura evita del 5 -->
+                                            <div class="card param-card mb-3">
+                                                <div class="card-body">
+                                                    <label class="form-label fw-bold">Altura evita del 5 (mm)</label>
+                                                    <input type="range" class="form-range" id="altura_evita_5" min="4.5" max="5.5" step="0.01" value="4.9">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>4.5</span>
+                                                        <span class="form-range-value" id="altura_evita_5_display">4.90</span>
+                                                        <span>5.5 mm</span>
+                                                    </div>
+                                                    <div class="range-info text-center">
+                                                        <i class="bi bi-info-circle"></i> Rango aceptable: 4.8-5.0 mm
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Largo Cable de Acero -->
+                                            <div class="card param-card mb-3">
+                                                <div class="card-body">
+                                                    <label class="form-label fw-bold">Largo Cable de Acero (mm)</label>
+                                                    <input type="range" class="form-range" id="largo_cable_acero" min="1080" max="1100" step="1" value="1089">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>1080</span>
+                                                        <span class="form-range-value" id="largo_cable_acero_display">1089</span>
+                                                        <span>1100 mm</span>
+                                                    </div>
+                                                    <div class="alert alert-info mt-2 p-2">
+                                                        <small><i class="bi bi-info-circle"></i> Valor especificado: 1089 mm | Rango aceptable: 1088-1090 mm</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Largo de Vaina I+D vs Calidad -->
+                                        <div class="card comparativa-card mb-3">
+                                            <div class="card-body">
+                                                <label class="form-label fw-bold">Largo de Vaina (mm)</label>
+                                                <div class="row mb-3">
+                                                    <div class="col-12">
+                                                        <label class="form-label">Especificado por I+D:</label>
+                                                        <div class="btn-group-vaina mb-2">
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(970)">970</button>
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(971)">971</button>
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(972)">972</button>
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(973)">973</button>
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(974)">974</button>
+                                                            <button type="button" class="btn btn-outline-primary btn-vaina btn-sm" onclick="seleccionarVaina(975)">975</button>
+                                                        </div>
+                                                        <input type="number" class="form-control" id="largo_vaina_id" placeholder="Especificación I+D" min="970" max="975" step="1" value="972" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <label class="form-label">Valor de Calidad:</label>
+                                                        <input type="number" class="form-control" id="largo_vaina_calidad" placeholder="Medida de Calidad" min="960" max="985" step="0.1" value="972.0">
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2" id="comparativa-vaina">
+                                                    <!-- Aquí se mostrará la comparativa -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Parámetros binarios -->
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="card param-card mb-3">
+                                                    <div class="card-body">
+                                                        <label class="form-label fw-bold">Grafado canasto</label>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" name="grafado_canasto" id="grafado_si" value="si" checked>
+                                                            <label class="form-check-label" for="grafado_si">OK</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" name="grafado_canasto" id="grafado_no" value="no">
+                                                            <label class="form-check-label" for="grafado_no">NO OK</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="card param-card mb-3">
+                                                    <div class="card-body">
+                                                        <label class="form-label fw-bold">Remache buje patín</label>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" name="remache_buje" id="remache_ok" value="ok" checked>
+                                                            <label class="form-check-label" for="remache_ok">OK</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" name="remache_buje" id="remache_no" value="no">
+                                                            <label class="form-check-label" for="remache_no">NO OK</label>
+                                                        </div>
+                                                        <div class="range-info text-center mt-2">
+                                                            <i class="bi bi-info-circle"></i> Medida: 10mm-10.1mm
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                            <button type="button" class="btn btn-secondary me-md-2" onclick="resetForm()">
+                                                <i class="bi bi-x-circle"></i> Limpiar
+                                            </button>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-save"></i> Guardar Inspección
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Panel de resumen -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-info-circle me-2"></i>Resumen de Inspección
+                        </div>
+                        <div class="card-body">
+                            <div id="resumen-inspeccion">
+                                <p class="text-muted">Complete el formulario para ver el resumen</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="bi bi-calendar-check me-2"></i>Inspecciones Hoy
+                        </div>
+                        <div class="card-body">
+                            <h3 class="text-center" id="contador-hoy">0</h3>
+                            <p class="text-center text-muted">registros hoy</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="bi bi-download me-2"></i>Exportar Datos
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-outline-primary" onclick="exportarDatos('excel')">
+                                    <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="exportarDatos('json')">
+                                    <i class="bi bi-code-slash"></i> Exportar a JSON
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" onclick="limpiarBaseDatos()">
+                                    <i class="bi bi-trash"></i> Limpiar todos los datos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sección de Dashboard/Gráficos -->
+        <div id="seccion-dashboard" style="display: none;">
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-bar-chart me-2"></i>Dashboard Completo de Torques y Mediciones
+                            </div>
+                            <div>
+                                <select class="form-select form-select-sm" id="select-periodo" style="width: auto; display: inline-block;">
+                                    <option value="7">Últimos 7 días</option>
+                                    <option value="30" selected>Últimos 30 días</option>
+                                    <option value="90">Últimos 3 meses</option>
+                                    <option value="365">Último año</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Fila 1: Gráficos de Torque -->
+                            <h5 class="mb-3">Torques (kgf)</h5>
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Torque General</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-torque-general"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: <span id="rango-torque-general">70-90</span> kgf</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Torque Campana</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-torque-campana"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 100-150 kgf</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Torque TAC</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-torque-tac"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 70-90 kgf</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fila 2: Gráficos de Altura y Medidas -->
+                            <h5 class="mb-3">Alturas y Medidas (mm)</h5>
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Altura Canasto</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-altura-canasto"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 334-335 mm</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Largo Cable Acero</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-largo-cable"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 1088-1090 mm</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Comparativa Vaina</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-comparativa-vaina"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">I+D vs Calidad</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fila 3: Gráficos de Alturas Evita -->
+                            <h5 class="mb-3">Alturas Evita (mm)</h5>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Altura Evita 6</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-altura-evita-6"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 11.0-11.2 mm</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Altura Evita 5</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-altura-evita-5"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Rango: 4.8-5.0 mm</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fila 4: Gráficos de Vaina Detallados -->
+                            <h5 class="mb-3">Análisis de Vaina (mm)</h5>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Largo Vaina I+D</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-vaina-id"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Especificación por I+D</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Largo Vaina Calidad</h6>
+                                            <div class="chart-container-sm">
+                                                <canvas id="chart-vaina-calidad"></canvas>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Medición de Calidad</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Gráfico de Promedios Mensuales -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-calendar-month me-2"></i>Promedios Mensuales Comparativos
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="chart-promedios-mensuales"></canvas>
+                                            </div>
+                                            <div class="mt-3">
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-torque-general" checked>
+                                                    <label class="form-check-label" for="check-torque-general">Torque General</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-torque-campana" checked>
+                                                    <label class="form-check-label" for="check-torque-campana">Torque Campana</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-torque-tac" checked>
+                                                    <label class="form-check-label" for="check-torque-tac">Torque TAC</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-altura-canasto" checked>
+                                                    <label class="form-check-label" for="check-altura-canasto">Altura Canasto</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-altura-evita-6" checked>
+                                                    <label class="form-check-label" for="check-altura-evita-6">Evita 6</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-altura-evita-5" checked>
+                                                    <label class="form-check-label" for="check-altura-evita-5">Evita 5</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-largo-cable" checked>
+                                                    <label class="form-check-label" for="check-largo-cable">Largo Cable</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-vaina-id" checked>
+                                                    <label class="form-check-label" for="check-vaina-id">Vaina I+D</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="check-vaina-calidad" checked>
+                                                    <label class="form-check-label" for="check-vaina-calidad">Vaina Calidad</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tarjetas de Resumen Estadístico -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-muted">Torque General</h6>
+                            <h3 id="stat-torque-general">0.0</h3>
+                            <div class="progress" style="height: 6px;">
+                                <div id="progress-torque-general" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                            <small id="status-torque-general" class="text-muted">-</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-muted">Altura Canasto</h6>
+                            <h3 id="stat-altura-canasto">0.0</h3>
+                            <div class="progress" style="height: 6px;">
+                                <div id="progress-altura-canasto" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                            <small id="status-altura-canasto" class="text-muted">-</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-muted">Dif. Vaina</h6>
+                            <h3 id="stat-dif-vaina">0.0</h3>
+                            <div class="progress" style="height: 6px;">
+                                <div id="progress-dif-vaina" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                            <small id="status-dif-vaina" class="text-muted">-</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title text-muted">% Aprobación</h6>
+                            <h3 id="stat-aprobacion">0%</h3>
+                            <div class="progress" style="height: 6px;">
+                                <div id="progress-aprobacion" class="progress-bar bg-success" style="width: 0%"></div>
+                            </div>
+                            <small id="count-registros" class="text-muted">0 registros</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sección de Datos -->
+        <div id="seccion-datos" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-table me-2"></i>Registros de Inspección
+                            </div>
+                            <div>
+                                <input type="text" class="form-control form-control-sm" id="buscar-registros" placeholder="Buscar...">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Operario</th>
+                                            <th>Torque</th>
+                                            <th>Alt. Canasto</th>
+                                            <th>Evita 6</th>
+                                            <th>Evita 5</th>
+                                            <th>Cable Acero</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-registros">
+                                        <!-- Los registros se cargarán aquí -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    Mostrando <span id="registros-mostrados">0</span> de <span id="registros-totales">0</span> registros
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-secondary" id="btn-anterior" disabled>Anterior</button>
+                                    <span class="mx-2">Página <span id="pagina-actual">1</span></span>
+                                    <button class="btn btn-sm btn-outline-secondary" id="btn-siguiente" disabled>Siguiente</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle con Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Código JavaScript de la aplicación -->
+    <script>
+        // Variables globales
+        let db;
+        const DB_NAME = 'torqueDB';
+        const DB_VERSION = 2; // Incrementado por nuevas columnas
+        const STORE_NAME = 'inspecciones';
+        
+        let registrosPorPagina = 10;
+        let paginaActual = 1;
+        let todosLosRegistros = [];
+        
+        // Inicialización cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarBaseDatos();
+            configurarEventos();
+            cargarDatosIniciales();
+            mostrarResumen();
+            actualizarContadores();
+            actualizarComparativaVaina();
+            
+            // Establecer fecha y hora actual por defecto
+            const now = new Date();
+            const localDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('fecha').value = localDateTime;
+            
+            // Establecer botones de vaina activos
+            seleccionarVaina(972); // Valor por defecto
+            
+            // Formatear valores iniciales de los sliders
+            actualizarDisplaySlider('altura_canasto', 334.5);
+            actualizarDisplaySlider('altura_evita_6', 11.1);
+            actualizarDisplaySlider('altura_evita_5', 4.9);
+        });
+        
+        // Inicializar IndexedDB
+        function inicializarBaseDatos() {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            
+            request.onerror = function(event) {
+                console.error("Error al abrir la base de datos:", event.target.error);
+            };
+            
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                console.log("Base de datos abierta correctamente");
+                cargarDatosParaTabla();
+                actualizarGraficos();
+            };
+            
+            request.onupgradeneeded = function(event) {
+                db = event.target.result;
+                
+                // Crear el almacén de objetos si no existe
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                    
+                    // Crear índices para búsquedas
+                    objectStore.createIndex('fecha', 'fecha', { unique: false });
+                    objectStore.createIndex('operario', 'operario', { unique: false });
+                    objectStore.createIndex('torque_valor', 'torque_valor', { unique: false });
+                    objectStore.createIndex('largo_vaina_id', 'largo_vaina_id', { unique: false });
+                    objectStore.createIndex('largo_vaina_calidad', 'largo_vaina_calidad', { unique: false });
+                    objectStore.createIndex('largo_cable_acero', 'largo_cable_acero', { unique: false });
+                    
+                    console.log("Almacén de objetos creado");
+                } else {
+                    // Si ya existe, no hacer nada (IndexedDB maneja versiones)
+                    const objectStore = request.transaction.objectStore(STORE_NAME);
+                }
+            };
+        }
+        
+        // Configurar eventos del formulario
+        function configurarEventos() {
+            // Actualizar valores de los sliders
+            document.getElementById('torque_valor').addEventListener('input', function() {
+                document.getElementById('torque_valor_display').textContent = this.value;
+                mostrarResumen();
+            });
+            
+            document.getElementById('torque_campana').addEventListener('input', function() {
+                document.getElementById('torque_campana_display').textContent = this.value;
+                mostrarResumen();
+            });
+            
+            document.getElementById('torque_tac').addEventListener('input', function() {
+                document.getElementById('torque_tac_display').textContent = this.value;
+                mostrarResumen();
+            });
+            
+            document.getElementById('altura_canasto').addEventListener('input', function() {
+                actualizarDisplaySlider('altura_canasto', this.value);
+                mostrarResumen();
+            });
+            
+            document.getElementById('altura_evita_6').addEventListener('input', function() {
+                actualizarDisplaySlider('altura_evita_6', this.value);
+                mostrarResumen();
+            });
+            
+            document.getElementById('altura_evita_5').addEventListener('input', function() {
+                actualizarDisplaySlider('altura_evita_5', this.value);
+                mostrarResumen();
+            });
+            
+            document.getElementById('largo_cable_acero').addEventListener('input', function() {
+                document.getElementById('largo_cable_acero_display').textContent = this.value;
+                mostrarResumen();
+            });
+            
+            document.getElementById('largo_vaina_calidad').addEventListener('input', function() {
+                actualizarComparativaVaina();
+                mostrarResumen();
+            });
+            
+            // Evento para el selector de período
+            document.getElementById('select-periodo').addEventListener('change', actualizarGraficos);
+            
+            // Evento para el formulario
+            document.getElementById('formulario-inspeccion').addEventListener('submit', guardarInspeccion);
+            
+            // Eventos para la paginación
+            document.getElementById('btn-anterior').addEventListener('click', function() {
+                if (paginaActual > 1) {
+                    paginaActual--;
+                    mostrarPagina();
+                }
+            });
+            
+            document.getElementById('btn-siguiente').addEventListener('click', function() {
+                const totalPaginas = Math.ceil(todosLosRegistros.length / registrosPorPagina);
+                if (paginaActual < totalPaginas) {
+                    paginaActual++;
+                    mostrarPagina();
+                }
+            });
+            
+            // Evento para búsqueda
+            document.getElementById('buscar-registros').addEventListener('input', buscarRegistros);
+            
+            // Configurar eventos para checkboxes de gráfico mensual
+            const parametrosCheck = [
+                'torque_valor', 'torque_campana', 'torque_tac', 
+                'altura_canasto', 'altura_evita_6', 'altura_evita_5',
+                'largo_cable_acero', 'vaina-id', 'vaina-calidad'
+            ];
+            
+            parametrosCheck.forEach(param => {
+                const checkbox = document.getElementById(`check-${param}`);
+                if (checkbox) {
+                    checkbox.addEventListener('change', function() {
+                        // Recargar datos y recrear gráfico cuando cambia un checkbox
+                        const transaction = db.transaction([STORE_NAME], 'readonly');
+                        const objectStore = transaction.objectStore(STORE_NAME);
+                        const request = objectStore.getAll();
+                        
+                        request.onsuccess = function(event) {
+                            const registros = event.target.result;
+                            if (registros.length > 0) {
+                                const datosMensuales = procesarDatosMensuales(registros);
+                                crearGraficoMensualComparativo(datosMensuales);
+                            }
+                        };
+                    });
+                }
+            });
+        }
+        
+        // Actualizar display de slider con formato adecuado
+        function actualizarDisplaySlider(elementId, value) {
+            const displayId = elementId + '_display';
+            const element = document.getElementById(elementId);
+            const display = document.getElementById(displayId);
+            
+            if (element && display) {
+                // Formatear según el tipo de medida
+                if (elementId.includes('altura_evita')) {
+                    // Para medidas pequeñas, mostrar 2 decimales
+                    display.textContent = parseFloat(value).toFixed(2);
+                } else if (elementId.includes('altura_canasto')) {
+                    // Para altura canasto, mostrar 1 decimal
+                    display.textContent = parseFloat(value).toFixed(1);
+                } else {
+                    display.textContent = value;
+                }
+            }
+        }
+        
+        // Seleccionar valor de vaina I+D
+        function seleccionarVaina(valor) {
+            // Actualizar campo
+            document.getElementById('largo_vaina_id').value = valor;
+            
+            // Actualizar botones
+            const botones = document.querySelectorAll('.btn-vaina');
+            botones.forEach(boton => {
+                if (parseInt(boton.textContent) === valor) {
+                    boton.classList.remove('btn-outline-primary');
+                    boton.classList.add('btn-primary');
+                } else {
+                    boton.classList.remove('btn-primary');
+                    boton.classList.add('btn-outline-primary');
+                }
+            });
+            
+            actualizarComparativaVaina();
+            mostrarResumen();
+        }
+        
+        // Actualizar comparativa de vaina
+        function actualizarComparativaVaina() {
+            const vainaID = parseFloat(document.getElementById('largo_vaina_id').value);
+            const vainaCalidad = parseFloat(document.getElementById('largo_vaina_calidad').value) || 0;
+            
+            const diferencia = vainaCalidad - vainaID;
+            const diferenciaAbs = Math.abs(diferencia);
+            
+            let html = '';
+            
+            if (vainaCalidad > 0) {
+                let estado = '';
+                let badgeClass = '';
+                
+                if (diferenciaAbs === 0) {
+                    estado = 'EXACTO';
+                    badgeClass = 'bg-success';
+                } else if (diferenciaAbs <= 1) {
+                    estado = 'DENTRO TOLERANCIA';
+                    badgeClass = 'bg-success';
+                } else if (diferenciaAbs <= 2) {
+                    estado = 'ALERTA';
+                    badgeClass = 'bg-warning';
+                } else {
+                    estado = 'FUERA TOLERANCIA';
+                    badgeClass = 'bg-danger';
+                }
+                
+                html = `
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small>I+D: <strong>${vainaID} mm</strong></small>
+                        <small>Calidad: <strong>${vainaCalidad.toFixed(1)} mm</strong></small>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                        <small>Diferencia:</small>
+                        <span class="badge ${badgeClass} diferencia-badge">
+                            ${diferencia > 0 ? '+' : ''}${diferencia.toFixed(1)} mm
+                        </span>
+                    </div>
+                    <div class="text-center mt-1">
+                        <small class="${badgeClass.replace('bg-', 'text-')}">${estado}</small>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('comparativa-vaina').innerHTML = html;
+        }
+        
+        // Mostrar resumen de la inspección actual
+        function mostrarResumen() {
+            const torqueValor = parseFloat(document.getElementById('torque_valor').value);
+            const torqueCampana = parseFloat(document.getElementById('torque_campana').value);
+            const torqueTac = parseFloat(document.getElementById('torque_tac').value);
+            const alturaCanasto = parseFloat(document.getElementById('altura_canasto').value);
+            const alturaEvita6 = parseFloat(document.getElementById('altura_evita_6').value);
+            const alturaEvita5 = parseFloat(document.getElementById('altura_evita_5').value);
+            const largoCable = parseFloat(document.getElementById('largo_cable_acero').value);
+            const vainaID = parseFloat(document.getElementById('largo_vaina_id').value);
+            const vainaCalidad = parseFloat(document.getElementById('largo_vaina_calidad').value) || 0;
+            
+            const torqueMin = parseFloat(document.getElementById('torque_min').value);
+            const torqueMax = parseFloat(document.getElementById('torque_max').value);
+            
+            // Validar rangos
+            const torqueOK = torqueValor >= torqueMin && torqueValor <= torqueMax;
+            const campanaOK = torqueCampana >= 100 && torqueCampana <= 150;
+            const tacOK = torqueTac >= 70 && torqueTac <= 90;
+            const cableOK = largoCable >= 1088 && largoCable <= 1090;
+            const alturaCanastoOK = alturaCanasto >= 334 && alturaCanasto <= 335;
+            const alturaEvita6OK = alturaEvita6 >= 11.0 && alturaEvita6 <= 11.2;
+            const alturaEvita5OK = alturaEvita5 >= 4.8 && alturaEvita5 <= 5.0;
+            
+            // Validar vaina
+            const diferenciaVaina = Math.abs(vainaCalidad - vainaID);
+            const vainaOK = diferenciaVaina <= 1;
+            
+            let html = '<h6>Estado de Parámetros:</h6><ul class="list-group list-group-flush">';
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Torque general: ${torqueValor.toFixed(1)} kgf
+                        <span class="badge ${torqueOK ? 'bg-success' : 'bg-danger'}">${torqueOK ? 'OK' : 'FUERA DE RANGO'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Torque campana: ${torqueCampana.toFixed(1)} kgf
+                        <span class="badge ${campanaOK ? 'bg-success' : 'bg-danger'}">${campanaOK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Torque TAC: ${torqueTac.toFixed(1)} kgf
+                        <span class="badge ${tacOK ? 'bg-success' : 'bg-danger'}">${tacOK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Altura canasto: ${alturaCanasto.toFixed(1)} mm
+                        <span class="badge ${alturaCanastoOK ? 'bg-success' : 'bg-danger'}">${alturaCanastoOK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Altura evita 6: ${alturaEvita6.toFixed(2)} mm
+                        <span class="badge ${alturaEvita6OK ? 'bg-success' : 'bg-danger'}">${alturaEvita6OK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Altura evita 5: ${alturaEvita5.toFixed(2)} mm
+                        <span class="badge ${alturaEvita5OK ? 'bg-success' : 'bg-danger'}">${alturaEvita5OK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        Largo cable: ${largoCable} mm
+                        <span class="badge ${cableOK ? 'bg-success' : 'bg-danger'}">${cableOK ? 'OK' : 'FUERA'}</span>
+                    </li>`;
+            
+            if (vainaCalidad > 0) {
+                const diferencia = vainaCalidad - vainaID;
+                const badgeClass = vainaOK ? 'bg-success' : (diferenciaVaina <= 2 ? 'bg-warning' : 'bg-danger');
+                const estado = vainaOK ? 'OK' : (diferenciaVaina <= 2 ? 'ALERTA' : 'FUERA');
+                
+                html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                            Vaina: ${vainaID} vs ${vainaCalidad.toFixed(1)} mm
+                            <span class="badge ${badgeClass}">${estado} (${diferencia > 0 ? '+' : ''}${diferencia.toFixed(1)} mm)</span>
+                        </li>`;
+            }
+            
+            // Verificar si todos los parámetros están OK
+            const todosOK = torqueOK && campanaOK && tacOK && cableOK && 
+                           alturaCanastoOK && alturaEvita6OK && alturaEvita5OK && 
+                           (vainaCalidad === 0 || vainaOK);
+            
+            html += `</ul><div class="alert ${todosOK ? 'alert-success' : 'alert-warning'} mt-3">
+                        <strong>${todosOK ? 'INSPECCIÓN APROBADA' : 'INSPECCIÓN CON OBSERVACIONES'}</strong>
+                    </div>`;
+            
+            document.getElementById('resumen-inspeccion').innerHTML = html;
+        }
+        
+        // Guardar una nueva inspección
+        function guardarInspeccion(event) {
+            event.preventDefault();
+            
+            const inspeccion = {
+                fecha: document.getElementById('fecha').value,
+                operario: document.getElementById('operario').value,
+                torque_min: parseFloat(document.getElementById('torque_min').value),
+                torque_max: parseFloat(document.getElementById('torque_max').value),
+                torque_valor: parseFloat(document.getElementById('torque_valor').value),
+                torque_campana: parseFloat(document.getElementById('torque_campana').value),
+                torque_tac: parseFloat(document.getElementById('torque_tac').value),
+                altura_canasto: parseFloat(document.getElementById('altura_canasto').value),
+                altura_evita_6: parseFloat(document.getElementById('altura_evita_6').value),
+                altura_evita_5: parseFloat(document.getElementById('altura_evita_5').value),
+                largo_cable_acero: parseFloat(document.getElementById('largo_cable_acero').value),
+                largo_vaina_id: parseFloat(document.getElementById('largo_vaina_id').value),
+                largo_vaina_calidad: parseFloat(document.getElementById('largo_vaina_calidad').value) || 0,
+                grafado_canasto: document.querySelector('input[name="grafado_canasto"]:checked').value,
+                remache_buje: document.querySelector('input[name="remache_buje"]:checked').value,
+                timestamp: new Date().getTime()
+            };
+            
+            // Validación adicional
+            const torqueOK = inspeccion.torque_valor >= inspeccion.torque_min && inspeccion.torque_valor <= inspeccion.torque_max;
+            const campanaOK = inspeccion.torque_campana >= 100 && inspeccion.torque_campana <= 150;
+            const tacOK = inspeccion.torque_tac >= 70 && inspeccion.torque_tac <= 90;
+            const cableOK = inspeccion.largo_cable_acero >= 1088 && inspeccion.largo_cable_acero <= 1090;
+            const alturaCanastoOK = inspeccion.altura_canasto >= 334 && inspeccion.altura_canasto <= 335;
+            const alturaEvita6OK = inspeccion.altura_evita_6 >= 11.0 && inspeccion.altura_evita_6 <= 11.2;
+            const alturaEvita5OK = inspeccion.altura_evita_5 >= 4.8 && inspeccion.altura_evita_5 <= 5.0;
+            const vainaOK = inspeccion.largo_vaina_calidad === 0 || 
+                           Math.abs(inspeccion.largo_vaina_calidad - inspeccion.largo_vaina_id) <= 1;
+            
+            inspeccion.estado = (torqueOK && campanaOK && tacOK && cableOK && 
+                                alturaCanastoOK && alturaEvita6OK && alturaEvita5OK && vainaOK) ? 'aprobado' : 'observado';
+            
+            // Guardar en IndexedDB
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.add(inspeccion);
+            
+            request.onsuccess = function() {
+                alert('Inspección guardada correctamente');
+                resetForm();
+                cargarDatosParaTabla();
+                actualizarGraficos();
+                actualizarContadores();
+                
+                // Mostrar automáticamente la sección de datos
+                showSection('datos');
+            };
+            
+            request.onerror = function(event) {
+                console.error("Error al guardar la inspección:", event.target.error);
+                alert('Error al guardar la inspección');
+            };
+        }
+        
+        // Resetear formulario
+        function resetForm() {
+            document.getElementById('formulario-inspeccion').reset();
+            document.getElementById('torque_valor_display').textContent = '80.0';
+            document.getElementById('torque_campana_display').textContent = '125.0';
+            document.getElementById('torque_tac_display').textContent = '80.0';
+            document.getElementById('altura_canasto_display').textContent = '334.5';
+            document.getElementById('altura_evita_6_display').textContent = '11.10';
+            document.getElementById('altura_evita_5_display').textContent = '4.90';
+            document.getElementById('largo_cable_acero_display').textContent = '1089';
+            
+            // Establecer fecha y hora actual
+            const now = new Date();
+            const localDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('fecha').value = localDateTime;
+            
+            // Restablecer vaina
+            seleccionarVaina(972);
+            document.getElementById('largo_vaina_calidad').value = '';
+            
+            actualizarComparativaVaina();
+            mostrarResumen();
+        }
+        
+        // Cargar datos iniciales
+        function cargarDatosIniciales() {
+            // Aquí podrías cargar datos de ejemplo si lo necesitas
+        }
+        
+        // Cargar datos para la tabla
+        function cargarDatosParaTabla() {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                todosLosRegistros = event.target.result;
+                // Ordenar por fecha (más reciente primero)
+                todosLosRegistros.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                mostrarPagina();
+            };
+        }
+        
+        // Mostrar página actual de registros
+        function mostrarPagina() {
+            const inicio = (paginaActual - 1) * registrosPorPagina;
+            const fin = inicio + registrosPorPagina;
+            const registrosPagina = todosLosRegistros.slice(inicio, fin);
+            
+            // Actualizar tabla
+            let html = '';
+            registrosPagina.forEach(registro => {
+                const fecha = new Date(registro.fecha);
+                const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                html += `<tr>
+                    <td>${fechaFormateada}</td>
+                    <td>${registro.operario}</td>
+                    <td>${registro.torque_valor.toFixed(1)}</td>
+                    <td>${registro.altura_canasto.toFixed(1)}</td>
+                    <td>${registro.altura_evita_6.toFixed(2)}</td>
+                    <td>${registro.altura_evita_5.toFixed(2)}</td>
+                    <td>${registro.largo_cable_acero}</td>
+                    <td><span class="badge ${registro.estado === 'aprobado' ? 'bg-success' : 'bg-warning'}">${registro.estado === 'aprobado' ? 'Aprobado' : 'Observado'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="verDetalle(${registro.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarRegistro(${registro.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            });
+            
+            document.getElementById('tabla-registros').innerHTML = html;
+            
+            // Actualizar controles de paginación
+            const totalRegistros = todosLosRegistros.length;
+            const totalPaginas = Math.ceil(totalRegistros / registrosPorPagina);
+            
+            document.getElementById('registros-mostrados').textContent = registrosPagina.length;
+            document.getElementById('registros-totales').textContent = totalRegistros;
+            document.getElementById('pagina-actual').textContent = paginaActual;
+            
+            document.getElementById('btn-anterior').disabled = paginaActual <= 1;
+            document.getElementById('btn-siguiente').disabled = paginaActual >= totalPaginas;
+        }
+        
+        // Buscar registros
+        function buscarRegistros() {
+            const termino = document.getElementById('buscar-registros').value.toLowerCase();
+            
+            if (termino === '') {
+                cargarDatosParaTabla();
+                return;
+            }
+            
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                const todosRegistros = event.target.result;
+                const resultados = todosRegistros.filter(registro => {
+                    return registro.operario.toLowerCase().includes(termino) ||
+                           registro.fecha.toLowerCase().includes(termino) ||
+                           registro.estado.toLowerCase().includes(termino);
+                });
+                
+                todosLosRegistros = resultados;
+                paginaActual = 1;
+                mostrarPagina();
+            };
+        }
+        
+        // Ver detalle de un registro
+        function verDetalle(id) {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.get(id);
+            
+            request.onsuccess = function(event) {
+                const registro = event.target.result;
+                if (registro) {
+                    let detalle = `Detalle de Inspección:\n\n`;
+                    detalle += `Fecha: ${new Date(registro.fecha).toLocaleString()}\n`;
+                    detalle += `Operario: ${registro.operario}\n`;
+                    detalle += `Torque: ${registro.torque_valor.toFixed(1)} kgf (${registro.torque_min}-${registro.torque_max})\n`;
+                    detalle += `Torque Campana: ${registro.torque_campana.toFixed(1)} kgf\n`;
+                    detalle += `Torque TAC: ${registro.torque_tac.toFixed(1)} kgf\n`;
+                    detalle += `Altura Canasto: ${registro.altura_canasto.toFixed(1)} mm (Rango: 334-335 mm)\n`;
+                    detalle += `Altura Evita 6: ${registro.altura_evita_6.toFixed(2)} mm (Rango: 11.0-11.2 mm)\n`;
+                    detalle += `Altura Evita 5: ${registro.altura_evita_5.toFixed(2)} mm (Rango: 4.8-5.0 mm)\n`;
+                    detalle += `Largo Cable Acero: ${registro.largo_cable_acero} mm (Rango: 1088-1090 mm)\n`;
+                    detalle += `Largo Vaina I+D: ${registro.largo_vaina_id} mm\n`;
+                    detalle += `Largo Vaina Calidad: ${registro.largo_vaina_calidad > 0 ? registro.largo_vaina_calidad.toFixed(1) : 'No medido'} mm\n`;
+                    
+                    if (registro.largo_vaina_calidad > 0) {
+                        const diferencia = registro.largo_vaina_calidad - registro.largo_vaina_id;
+                        detalle += `Diferencia Vaina: ${diferencia > 0 ? '+' : ''}${diferencia.toFixed(1)} mm\n`;
+                    }
+                    
+                    detalle += `Grafado Canasto: ${registro.grafado_canasto === 'si' ? 'OK' : 'No OK'}\n`;
+                    detalle += `Remache Buje Patín: ${registro.remache_buje === 'ok' ? 'OK (10mm-10.1mm)' : 'No OK'}\n`;
+                    detalle += `Estado: ${registro.estado === 'aprobado' ? 'Aprobado' : 'Observado'}`;
+                    
+                    alert(detalle);
+                }
+            };
+        }
+        
+        // Eliminar un registro
+        function eliminarRegistro(id) {
+            if (confirm('¿Está seguro de eliminar este registro?')) {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.delete(id);
+                
+                request.onsuccess = function() {
+                    cargarDatosParaTabla();
+                    actualizarGraficos();
+                    actualizarContadores();
+                };
+            }
+        }
+        
+        // Actualizar TODOS los gráficos
+        function actualizarGraficos() {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                const registros = event.target.result;
+                
+                if (registros.length === 0) {
+                    mostrarMensajeSinDatos();
+                    return;
+                }
+                
+                // Filtrar por período seleccionado
+                const periodoDias = parseInt(document.getElementById('select-periodo').value);
+                const fechaLimite = new Date();
+                fechaLimite.setDate(fechaLimite.getDate() - periodoDias);
+                
+                const registrosFiltrados = registros.filter(r => new Date(r.fecha) >= fechaLimite);
+                
+                if (registrosFiltrados.length === 0) {
+                    mostrarMensajeSinDatos();
+                    return;
+                }
+                
+                // Procesar datos para todos los gráficos
+                procesarDatosParaGraficos(registrosFiltrados, registros);
+                
+                // Actualizar estadísticas
+                actualizarEstadisticasCompletas(registrosFiltrados);
+            };
+        }
+        
+        // Mostrar mensaje cuando no hay datos
+        function mostrarMensajeSinDatos() {
+            const contenedores = [
+                'chart-torque-general', 'chart-torque-campana', 'chart-torque-tac',
+                'chart-altura-canasto', 'chart-altura-evita-6', 'chart-altura-evita-5',
+                'chart-largo-cable', 'chart-comparativa-vaina',
+                'chart-vaina-id', 'chart-vaina-calidad', 'chart-promedios-mensuales'
+            ];
+            
+            contenedores.forEach(id => {
+                const canvas = document.getElementById(id);
+                if (canvas) {
+                    const container = canvas.parentElement;
+                    container.innerHTML = '<p class="text-muted text-center my-5">No hay datos para mostrar</p>';
+                }
+            });
+        }
+        
+        // Procesar datos para todos los gráficos
+        function procesarDatosParaGraficos(registrosFiltrados, todosRegistros) {
+            // Ordenar registros por fecha
+            registrosFiltrados.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+            todosRegistros.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+            
+            // Procesar datos diarios para cada parámetro
+            const datosDiarios = procesarDatosDiarios(registrosFiltrados);
+            
+            // Crear gráficos individuales
+            crearGraficoIndividual('chart-torque-general', 'Torque General', datosDiarios.dias, datosDiarios.torque_valor, 'kgf', 'rgba(52, 152, 219, 0.8)');
+            crearGraficoIndividual('chart-torque-campana', 'Torque Campana', datosDiarios.dias, datosDiarios.torque_campana, 'kgf', 'rgba(155, 89, 182, 0.8)');
+            crearGraficoIndividual('chart-torque-tac', 'Torque TAC', datosDiarios.dias, datosDiarios.torque_tac, 'kgf', 'rgba(46, 204, 113, 0.8)');
+            crearGraficoIndividual('chart-altura-canasto', 'Altura Canasto', datosDiarios.dias, datosDiarios.altura_canasto, 'mm', 'rgba(241, 196, 15, 0.8)');
+            crearGraficoIndividual('chart-altura-evita-6', 'Altura Evita 6', datosDiarios.dias, datosDiarios.altura_evita_6, 'mm', 'rgba(230, 126, 34, 0.8)');
+            crearGraficoIndividual('chart-altura-evita-5', 'Altura Evita 5', datosDiarios.dias, datosDiarios.altura_evita_5, 'mm', 'rgba(231, 76, 60, 0.8)');
+            crearGraficoIndividual('chart-largo-cable', 'Largo Cable Acero', datosDiarios.dias, datosDiarios.largo_cable_acero, 'mm', 'rgba(41, 128, 185, 0.8)');
+            
+            // Gráfico de comparativa de vaina
+            crearGraficoComparativaVaina(datosDiarios.dias, datosDiarios.largo_vaina_id, datosDiarios.largo_vaina_calidad);
+            
+            // Gráficos individuales de vaina
+            crearGraficoIndividual('chart-vaina-id', 'Vaina I+D', datosDiarios.dias, datosDiarios.largo_vaina_id, 'mm', 'rgba(142, 68, 173, 0.8)');
+            crearGraficoIndividual('chart-vaina-calidad', 'Vaina Calidad', datosDiarios.dias, datosDiarios.largo_vaina_calidad, 'mm', 'rgba(230, 126, 34, 0.8)');
+            
+            // Procesar y crear gráfico de promedios mensuales
+            const datosMensuales = procesarDatosMensuales(todosRegistros);
+            crearGraficoMensualComparativo(datosMensuales);
+            
+            // Actualizar rangos mostrados
+            if (registrosFiltrados.length > 0) {
+                const primerRegistro = registrosFiltrados[0];
+                document.getElementById('rango-torque-general').textContent = 
+                    `${primerRegistro.torque_min}-${primerRegistro.torque_max}`;
+            }
+        }
+        
+        // Procesar datos diarios para todos los parámetros
+        function procesarDatosDiarios(registros) {
+            const datosPorDia = {};
+            const parametros = [
+                'torque_valor', 'torque_campana', 'torque_tac',
+                'altura_canasto', 'altura_evita_6', 'altura_evita_5',
+                'largo_cable_acero', 'largo_vaina_id', 'largo_vaina_calidad'
+            ];
+            
+            // Inicializar estructura
+            registros.forEach(registro => {
+                const fecha = new Date(registro.fecha);
+                const claveDia = fecha.toISOString().split('T')[0];
+                
+                if (!datosPorDia[claveDia]) {
+                    datosPorDia[claveDia] = {
+                        fecha: fecha,
+                        torque_valor: [],
+                        torque_campana: [],
+                        torque_tac: [],
+                        altura_canasto: [],
+                        altura_evita_6: [],
+                        altura_evita_5: [],
+                        largo_cable_acero: [],
+                        largo_vaina_id: [],
+                        largo_vaina_calidad: []
+                    };
+                }
+                
+                // Agregar valores a cada parámetro
+                parametros.forEach(param => {
+                    if (registro[param] !== undefined) {
+                        datosPorDia[claveDia][param].push(registro[param]);
+                    }
+                });
+            });
+            
+            // Preparar datos para gráficos
+            const dias = Object.keys(datosPorDia).sort();
+            const etiquetasDias = dias.map(dia => {
+                const fecha = new Date(dia);
+                return fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+            });
+            
+            // Calcular promedios diarios para cada parámetro
+            const resultados = {
+                dias: etiquetasDias
+            };
+            
+            // Inicializar arrays para cada parámetro
+            parametros.forEach(param => {
+                resultados[param] = [];
+            });
+            
+            // Calcular promedios
+            dias.forEach(dia => {
+                parametros.forEach(param => {
+                    const valores = datosPorDia[dia][param];
+                    const promedio = valores.length > 0 ? 
+                        valores.reduce((a, b) => a + b, 0) / valores.length : 0;
+                    resultados[param].push(promedio);
+                });
+            });
+            
+            return resultados;
+        }
+        
+        // Crear gráfico individual
+        function crearGraficoIndividual(canvasId, titulo, etiquetas, datos, unidad, color) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx) return;
+            
+            // Limpiar contenedor
+            ctx.parentElement.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+            const nuevoCtx = document.getElementById(canvasId).getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (window[canvasId + 'Chart']) {
+                window[canvasId + 'Chart'].destroy();
+            }
+            
+            window[canvasId + 'Chart'] = new Chart(nuevoCtx, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: titulo,
+                        data: datos,
+                        borderColor: color,
+                        backgroundColor: color.replace('0.8', '0.1'),
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointBackgroundColor: color
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: unidad
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Crear gráfico de comparativa de vaina
+        function crearGraficoComparativaVaina(etiquetas, datosID, datosCalidad) {
+            const ctx = document.getElementById('chart-comparativa-vaina');
+            if (!ctx) return;
+            
+            // Limpiar contenedor
+            ctx.parentElement.innerHTML = `<canvas id="chart-comparativa-vaina"></canvas>`;
+            const nuevoCtx = document.getElementById('chart-comparativa-vaina').getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (window.chartComparativaVaina) {
+                window.chartComparativaVaina.destroy();
+            }
+            
+            window.chartComparativaVaina = new Chart(nuevoCtx, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [
+                        {
+                            label: 'I+D',
+                            data: datosID,
+                            borderColor: 'rgba(142, 68, 173, 0.8)',
+                            backgroundColor: 'rgba(142, 68, 173, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Calidad',
+                            data: datosCalidad,
+                            borderColor: 'rgba(230, 126, 34, 0.8)',
+                            backgroundColor: 'rgba(230, 126, 34, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'mm'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Procesar datos mensuales para gráfico comparativo
+        function procesarDatosMensuales(registros) {
+            const datosPorMes = {};
+            const parametros = [
+                'torque_valor', 'torque_campana', 'torque_tac',
+                'altura_canasto', 'altura_evita_6', 'altura_evita_5',
+                'largo_cable_acero', 'largo_vaina_id', 'largo_vaina_calidad'
+            ];
+            
+            // Agrupar por mes
+            registros.forEach(registro => {
+                const fecha = new Date(registro.fecha);
+                const claveMes = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+                
+                if (!datosPorMes[claveMes]) {
+                    datosPorMes[claveMes] = {
+                        fecha: fecha,
+                        torque_valor: [],
+                        torque_campana: [],
+                        torque_tac: [],
+                        altura_canasto: [],
+                        altura_evita_6: [],
+                        altura_evita_5: [],
+                        largo_cable_acero: [],
+                        largo_vaina_id: [],
+                        largo_vaina_calidad: []
+                    };
+                }
+                
+                parametros.forEach(param => {
+                    if (registro[param] !== undefined) {
+                        datosPorMes[claveMes][param].push(registro[param]);
+                    }
+                });
+            });
+            
+            // Preparar datos para gráfico
+            const meses = Object.keys(datosPorMes).sort();
+            const etiquetasMeses = meses.map(mes => {
+                const [ano, mesNum] = mes.split('-');
+                const fecha = new Date(ano, mesNum - 1, 1);
+                return fecha.toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
+            });
+            
+            // Calcular promedios mensuales
+            const resultados = {
+                meses: etiquetasMeses
+            };
+            
+            parametros.forEach(param => {
+                resultados[param] = meses.map(mes => {
+                    const valores = datosPorMes[mes][param];
+                    return valores.length > 0 ? 
+                        valores.reduce((a, b) => a + b, 0) / valores.length : 0;
+                });
+            });
+            
+            return resultados;
+        }
+        
+        // Crear gráfico mensual comparativo
+        function crearGraficoMensualComparativo(datos) {
+            const ctx = document.getElementById('chart-promedios-mensuales');
+            if (!ctx) return;
+            
+            // Limpiar contenedor
+            ctx.parentElement.innerHTML = `<canvas id="chart-promedios-mensuales"></canvas>`;
+            const nuevoCtx = document.getElementById('chart-promedios-mensuales').getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (window.chartMensualComparativo) {
+                window.chartMensualComparativo.destroy();
+            }
+            
+            // Definir colores para cada parámetro
+            const colores = {
+                'torque_valor': 'rgba(52, 152, 219, 0.8)',
+                'torque_campana': 'rgba(155, 89, 182, 0.8)',
+                'torque_tac': 'rgba(46, 204, 113, 0.8)',
+                'altura_canasto': 'rgba(241, 196, 15, 0.8)',
+                'altura_evita_6': 'rgba(230, 126, 34, 0.8)',
+                'altura_evita_5': 'rgba(231, 76, 60, 0.8)',
+                'largo_cable_acero': 'rgba(41, 128, 185, 0.8)',
+                'largo_vaina_id': 'rgba(142, 68, 173, 0.8)',
+                'largo_vaina_calidad': 'rgba(230, 126, 34, 0.8)'
+            };
+            
+            // Nombres de los parámetros
+            const nombres = {
+                'torque_valor': 'Torque General',
+                'torque_campana': 'Torque Campana',
+                'torque_tac': 'Torque TAC',
+                'altura_canasto': 'Altura Canasto',
+                'altura_evita_6': 'Evita 6',
+                'altura_evita_5': 'Evita 5',
+                'largo_cable_acero': 'Largo Cable',
+                'largo_vaina_id': 'Vaina I+D',
+                'largo_vaina_calidad': 'Vaina Calidad'
+            };
+            
+            // Crear datasets basados en checkboxes seleccionados
+            const datasets = [];
+            const parametros = ['torque_valor', 'torque_campana', 'torque_tac', 
+                                'altura_canasto', 'altura_evita_6', 'altura_evita_5',
+                                'largo_cable_acero', 'largo_vaina_id', 'largo_vaina_calidad'];
+            
+            parametros.forEach(param => {
+                const checkbox = document.getElementById(`check-${param}`);
+                if (checkbox && checkbox.checked) {
+                    datasets.push({
+                        label: nombres[param],
+                        data: datos[param],
+                        borderColor: colores[param],
+                        backgroundColor: colores[param].replace('0.8', '0.1'),
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.2
+                    });
+                }
+            });
+            
+            window.chartMensualComparativo = new Chart(nuevoCtx, {
+                type: 'line',
+                data: {
+                    labels: datos.meses,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Valor'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Actualizar estadísticas completas
+        function actualizarEstadisticasCompletas(registros) {
+            if (registros.length === 0) {
+                resetearEstadisticas();
+                return;
+            }
+            
+            // Calcular estadísticas para cada parámetro
+            const stats = calcularEstadisticasPorParametro(registros);
+            
+            // Actualizar UI para cada parámetro
+            actualizarEstadisticasUI('torque-general', stats.torque_valor, 70, 90);
+            actualizarEstadisticasAltura('altura-canasto', stats.altura_canasto, 334, 335);
+            actualizarEstadisticasVaina(registros);
+            
+            // Calcular tasa de aprobación
+            const aprobados = registros.filter(r => r.estado === 'aprobado').length;
+            const tasaAprobacion = (aprobados / registros.length) * 100;
+            
+            document.getElementById('stat-aprobacion').textContent = `${tasaAprobacion.toFixed(1)}%`;
+            document.getElementById('progress-aprobacion').style.width = `${tasaAprobacion}%`;
+            document.getElementById('count-registros').textContent = `${registros.length} registros`;
+        }
+        
+        // Calcular estadísticas por parámetro
+        function calcularEstadisticasPorParametro(registros) {
+            const parametros = ['torque_valor', 'torque_campana', 'torque_tac', 'altura_canasto', 'altura_evita_6', 'altura_evita_5', 'largo_cable_acero'];
+            const resultados = {};
+            
+            parametros.forEach(param => {
+                const valores = registros.map(r => r[param]).filter(v => v !== undefined);
+                if (valores.length > 0) {
+                    const suma = valores.reduce((a, b) => a + b, 0);
+                    const promedio = suma / valores.length;
+                    
+                    // Calcular desviación estándar
+                    const diferenciasCuadradas = valores.map(v => Math.pow(v - promedio, 2));
+                    const varianza = diferenciasCuadradas.reduce((a, b) => a + b, 0) / valores.length;
+                    const desviacion = Math.sqrt(varianza);
+                    
+                    resultados[param] = {
+                        promedio: promedio,
+                        desviacion: desviacion,
+                        min: Math.min(...valores),
+                        max: Math.max(...valores)
+                    };
+                } else {
+                    resultados[param] = {
+                        promedio: 0,
+                        desviacion: 0,
+                        min: 0,
+                        max: 0
+                    };
+                }
+            });
+            
+            return resultados;
+        }
+        
+        // Actualizar UI de estadísticas para altura
+        function actualizarEstadisticasAltura(elemento, stats, minIdeal, maxIdeal) {
+            const elementoBase = elemento.replace('_', '-');
+            
+            // Actualizar valor
+            document.getElementById(`stat-${elementoBase}`).textContent = stats.promedio.toFixed(1);
+            
+            // Calcular porcentaje para barra de progreso
+            const rango = maxIdeal - minIdeal;
+            const posicion = ((stats.promedio - minIdeal) / rango) * 100;
+            const porcentaje = Math.max(0, Math.min(100, posicion));
+            
+            document.getElementById(`progress-${elementoBase}`).style.width = `${porcentaje}%`;
+            
+            // Determinar color y estado
+            let color = 'bg-success';
+            let estado = 'OK';
+            
+            if (stats.promedio < minIdeal || stats.promedio > maxIdeal) {
+                color = 'bg-danger';
+                estado = 'FUERA DE RANGO';
+            } else if (stats.promedio < minIdeal + 0.5 || stats.promedio > maxIdeal - 0.5) {
+                color = 'bg-warning';
+                estado = 'ALERTA';
+            }
+            
+            document.getElementById(`progress-${elementoBase}`).className = `progress-bar ${color}`;
+            document.getElementById(`status-${elementoBase}`).textContent = estado;
+            document.getElementById(`status-${elementoBase}`).className = `text-${color.replace('bg-', '')}`;
+        }
+        
+        // Actualizar estadísticas de vaina
+        function actualizarEstadisticasVaina(registros) {
+            // Filtrar registros que tienen medida de calidad
+            const registrosConVaina = registros.filter(r => r.largo_vaina_calidad > 0);
+            
+            if (registrosConVaina.length === 0) {
+                document.getElementById('stat-dif-vaina').textContent = '0.0';
+                document.getElementById('progress-dif-vaina').style.width = '0%';
+                document.getElementById('status-dif-vaina').textContent = 'Sin datos';
+                document.getElementById('status-dif-vaina').className = 'text-muted';
+                return;
+            }
+            
+            // Calcular diferencia promedio
+            const diferencias = registrosConVaina.map(r => Math.abs(r.largo_vaina_calidad - r.largo_vaina_id));
+            const difPromedio = diferencias.reduce((a, b) => a + b, 0) / diferencias.length;
+            
+            document.getElementById('stat-dif-vaina').textContent = difPromedio.toFixed(1);
+            
+            // Calcular porcentaje para barra de progreso (0-2mm = 0-100%)
+            const porcentaje = Math.min(100, (difPromedio / 2) * 100);
+            document.getElementById('progress-dif-vaina').style.width = `${porcentaje}%`;
+            
+            // Determinar color y estado
+            let color = 'bg-success';
+            let estado = 'OK';
+            
+            if (difPromedio > 2) {
+                color = 'bg-danger';
+                estado = 'FUERA';
+            } else if (difPromedio > 1) {
+                color = 'bg-warning';
+                estado = 'ALERTA';
+            }
+            
+            document.getElementById('progress-dif-vaina').className = `progress-bar ${color}`;
+            document.getElementById('status-dif-vaina').textContent = estado;
+            document.getElementById('status-dif-vaina').className = `text-${color.replace('bg-', '')}`;
+        }
+        
+        // Actualizar UI de estadísticas
+        function actualizarEstadisticasUI(elemento, stats, minIdeal, maxIdeal) {
+            const elementoBase = elemento.replace('_', '-');
+            
+            // Actualizar valor
+            document.getElementById(`stat-${elementoBase}`).textContent = stats.promedio.toFixed(1);
+            
+            // Calcular porcentaje para barra de progreso
+            const rango = maxIdeal - minIdeal;
+            const posicion = ((stats.promedio - minIdeal) / rango) * 100;
+            const porcentaje = Math.max(0, Math.min(100, posicion));
+            
+            document.getElementById(`progress-${elementoBase}`).style.width = `${porcentaje}%`;
+            
+            // Determinar color y estado
+            let color = 'bg-success';
+            let estado = 'OK';
+            
+            if (stats.promedio < minIdeal || stats.promedio > maxIdeal) {
+                color = 'bg-danger';
+                estado = 'FUERA DE RANGO';
+            } else if (stats.promedio < minIdeal + 5 || stats.promedio > maxIdeal - 5) {
+                color = 'bg-warning';
+                estado = 'ALERTA';
+            }
+            
+            document.getElementById(`progress-${elementoBase}`).className = `progress-bar ${color}`;
+            document.getElementById(`status-${elementoBase}`).textContent = estado;
+            document.getElementById(`status-${elementoBase}`).className = `text-${color.replace('bg-', '')}`;
+        }
+        
+        // Resetear estadísticas
+        function resetearEstadisticas() {
+            const elementos = ['torque-general', 'torque-campana', 'torque-tac', 'altura-canasto', 'dif-vaina'];
+            
+            elementos.forEach(elemento => {
+                document.getElementById(`stat-${elemento}`).textContent = '0.0';
+                document.getElementById(`progress-${elemento}`).style.width = '0%';
+                document.getElementById(`status-${elemento}`).textContent = '-';
+                document.getElementById(`status-${elemento}`).className = 'text-muted';
+            });
+            
+            document.getElementById('stat-aprobacion').textContent = '0%';
+            document.getElementById('progress-aprobacion').style.width = '0%';
+            document.getElementById('count-registros').textContent = '0 registros';
+        }
+        
+        // Actualizar contadores
+        function actualizarContadores() {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                const registros = event.target.result;
+                
+                // Contar inspecciones de hoy
+                const hoy = new Date();
+                const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+                
+                const inspeccionesHoy = registros.filter(r => {
+                    const fechaRegistro = new Date(r.fecha);
+                    return fechaRegistro >= inicioHoy;
+                }).length;
+                
+                document.getElementById('contador-hoy').textContent = inspeccionesHoy;
+            };
+        }
+        
+        // Exportar datos
+        function exportarDatos(formato) {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const objectStore = transaction.objectStore(STORE_NAME);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                const registros = event.target.result;
+                
+                if (formato === 'excel') {
+                    exportarAExcel(registros);
+                } else if (formato === 'json') {
+                    exportarAJSON(registros);
+                }
+            };
+        }
+        
+        // Exportar a Excel (CSV)
+        function exportarAExcel(registros) {
+            if (registros.length === 0) {
+                alert('No hay datos para exportar');
+                return;
+            }
+            
+            // Encabezados
+            let csv = 'Fecha,Operario,Torque Min,Torque Max,Torque Valor,Torque Campana,Torque TAC,Altura Canasto,Altura Evita 6,Altura Evita 5,Largo Cable Acero,Largo Vaina I+D,Largo Vaina Calidad,Diferencia Vaina,Grafado Canasto,Remache Buje,Estado\n';
+            
+            // Datos
+            registros.forEach(registro => {
+                const diferenciaVaina = registro.largo_vaina_calidad > 0 ? 
+                    (registro.largo_vaina_calidad - registro.largo_vaina_id).toFixed(1) : '';
+                
+                const fila = [
+                    registro.fecha,
+                    `"${registro.operario}"`,
+                    registro.torque_min,
+                    registro.torque_max,
+                    registro.torque_valor,
+                    registro.torque_campana,
+                    registro.torque_tac,
+                    registro.altura_canasto,
+                    registro.altura_evita_6,
+                    registro.altura_evita_5,
+                    registro.largo_cable_acero,
+                    registro.largo_vaina_id,
+                    registro.largo_vaina_calidad > 0 ? registro.largo_vaina_calidad : '',
+                    diferenciaVaina,
+                    registro.grafado_canasto,
+                    registro.remache_buje,
+                    registro.estado
+                ].join(',');
+                
+                csv += fila + '\n';
+            });
+            
+            // Crear y descargar archivo
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `torque_inspecciones_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Exportar a JSON
+        function exportarAJSON(registros) {
+            if (registros.length === 0) {
+                alert('No hay datos para exportar');
+                return;
+            }
+            
+            const datosExportar = {
+                fechaExportacion: new Date().toISOString(),
+                totalRegistros: registros.length,
+                registros: registros
+            };
+            
+            const jsonString = JSON.stringify(datosExportar, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `torque_inspecciones_${new Date().toISOString().slice(0, 10)}.json`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Limpiar base de datos
+        function limpiarBaseDatos() {
+            if (confirm('¿Está seguro de eliminar TODOS los datos? Esta acción no se puede deshacer.')) {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.clear();
+                
+                request.onsuccess = function() {
+                    alert('Todos los datos han sido eliminados');
+                    cargarDatosParaTabla();
+                    actualizarGraficos();
+                    actualizarContadores();
+                };
+            }
+        }
+        
+        // Cambiar entre secciones
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.getElementById('seccion-registro').style.display = 'none';
+            document.getElementById('seccion-dashboard').style.display = 'none';
+            document.getElementById('seccion-datos').style.display = 'none';
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(`seccion-${sectionId}`).style.display = 'block';
+            
+            // Actualizar gráficos si se muestra el dashboard
+            if (sectionId === 'dashboard') {
+                actualizarGraficos();
+            }
+        }
+    </script>
+</body>
+</html>
